@@ -5,7 +5,7 @@ const editingTodoInitialState = {
 	itemText: '',
 };
 
-export const EditingTodoReducer = (
+export const editingTodoReducer = (
 	state = editingTodoInitialState,
 	{ type, payload },
 ) => {

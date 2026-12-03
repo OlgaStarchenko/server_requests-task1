@@ -1,4 +1,3 @@
-import React from 'react';
 import styles from './button.module.css';
 
 export function Button({ text, children, variant, onClick, disabled }) {

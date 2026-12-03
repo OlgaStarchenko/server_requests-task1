@@ -1,10 +1,13 @@
-import { useContext } from 'react';
-import { AppContext } from '../context';
 import styles from './toDoList.module.css';
 import { ToDoItem } from './ToDoItem';
+import { useSelector } from 'react-redux';
+import { selectViewToDoList } from '../selectors';
+import { selectIsLoading } from './../selectors';
 
-export function ToDoList() {
-	const { viewToDoList, isLoading } = useContext(AppContext);
+export function ToDoList({ openUpdateItemModal, openDeleteItemModal }) {
+	const viewToDoList = useSelector(selectViewToDoList);
+	const isLoading = useSelector(selectIsLoading);
+
 	return (
 		<div className={styles.todo__list}>
 			<ul>
@@ -12,7 +15,13 @@ export function ToDoList() {
 					<div className={styles.loader}></div>
 				) : (
 					viewToDoList.map((item, id) => (
-						<ToDoItem id={item.id} key={item.id} title={item.title} />
+						<ToDoItem
+							id={item.id}
+							key={item.id}
+							title={item.title}
+							openUpdateItemModal={openUpdateItemModal}
+							openDeleteItemModal={openDeleteItemModal}
+						/>
 					))
 				)}
 			</ul>

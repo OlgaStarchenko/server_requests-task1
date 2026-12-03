@@ -2,6 +2,14 @@ import { useEffect, useRef } from 'react';
 import styles from './modal.module.css';
 import { Button } from './Button';
 import { Input } from './Input';
+import { useSelector, useDispatch } from 'react-redux';
+import {
+	selectHasInput,
+	selectIsAdding,
+	selectIsUpdating,
+	selectItemText,
+} from '../selectors';
+import { ACTION_TYPE } from '../actions/action-type';
 
 export function Modal({
 	acceptButtonText,
@@ -11,14 +19,15 @@ export function Modal({
 	questionText,
 	disabledAcceptButton,
 	disabledCancelButton,
-	itemText,
-	setItemText,
-	hasInput,
 	placeholder,
-	isAdding,
-	isUpdating,
 }) {
 	const inputRef = useRef(null);
+	const dispatch = useDispatch();
+
+	const itemText = useSelector(selectItemText);
+	const hasInput = useSelector(selectHasInput);
+	const isAdding = useSelector(selectIsAdding);
+	const isUpdating = useSelector(selectIsUpdating);
 
 	useEffect(() => {
 		if (isAdding || isUpdating) {
@@ -51,7 +60,9 @@ export function Modal({
 					className={styles.input__add}
 					placeholder={placeholder}
 					value={itemText}
-					onChange={({ target }) => setItemText(target.value)}
+					onChange={({ target }) =>
+						dispatch(ACTION_TYPE.SET_ITEM_TEXT(target.value))
+					}
 				/>
 			) : (
 				<h2 className={styles.textH2}>{questionText}</h2>

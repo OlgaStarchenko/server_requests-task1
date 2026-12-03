@@ -1,48 +1,64 @@
 import styles from './App.module.css';
+import { useSelector, useDispatch } from 'react-redux';
+import {
+	selectOriginalToDoList,
+	selectViewToDoList,
+	selectRefreshToDosFlag,
+	selectSearchText,
+	selectItemText,
+	selectIsSortedAlphabetically,
+	selectIdTask,
+	selectInputValue,
+	selectIsLoading,
+	selectIsAdding,
+	selectIsUpdating,
+	selectIsDeleting,
+	selectTitleTask,
+} from './selectors';
 import { ToDoList } from './components/ToDoList';
 import { Button } from './components/Button';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Modal } from './components/Modal';
 import { Input } from './components/Input';
-import { AppContext } from './context';
+import { ACTION_TYPE } from './actions/action-type';
 
 export function App() {
-	const [originalToDoList, setOriginalToDoList] = useState([]);
-	const [viewToDoList, setViewToDoList] = useState([]);
-	const [isLoading, setIsLoading] = useState(false);
-	const [isAdding, setIsAdding] = useState(false);
-	const [isUpdating, setIsUpdating] = useState(false);
-	const [isDeleting, setIsDeleting] = useState(false);
-	const [itemText, setItemText] = useState('');
-	const [refreshToDosFlag, setRefreshToDosFlag] = useState(false);
-	const [hasInput, setHasInput] = useState(false);
-	const [idTask, setIdTask] = useState('');
-	const [titleTask, setTitleTask] = useState('');
-	const [inputValue, setInputValue] = useState('');
+	const originalToDoList = useSelector(selectOriginalToDoList);
+	const viewToDoList = useSelector(selectViewToDoList);
+	const refreshToDosFlag = useSelector(selectRefreshToDosFlag);
+	const searchText = useSelector(selectSearchText);
+	const itemText = useSelector(selectItemText);
+	const isSortedAlphabetically = useSelector(selectIsSortedAlphabetically);
+	const idTask = useSelector(selectIdTask);
+	const inputValue = useSelector(selectInputValue);
+	const isLoading = useSelector(selectIsLoading);
+	const isAdding = useSelector(selectIsAdding);
+	const isUpdating = useSelector(selectIsUpdating);
+	const isDeleting = useSelector(selectIsDeleting);
+	const titleTask = useSelector(selectTitleTask);
 
-	const [searchText, setSearchText] = useState('');
-	const [isSortedAlphabetically, setIsSortedAlphabetically] = useState(false);
+	const dispatch = useDispatch();
 
 	const timerRef = useRef(null);
 
 	useEffect(() => {
-		setIsLoading(true);
+		dispatch(ACTION_TYPE.LOADING_START);
 
 		fetch('http://localhost:3004/toDos')
 			.then((loadedData) => loadedData.json())
 			.then((loadedToDos) => {
-				setOriginalToDoList(loadedToDos);
-				setViewToDoList(loadedToDos);
+				dispatch(ACTION_TYPE.SET_ORIGINAL_TODO_LIST(loadedToDos));
+				dispatch(ACTION_TYPE.SET_VIEW_TODO_LIST(loadedToDos));
 			})
-			.finally(() => setIsLoading(false));
+			.finally(() => dispatch(ACTION_TYPE.LOADING_END));
 	}, [refreshToDosFlag]);
 
 	const handleSearchChange = ({ target }) => {
 		let newInputValue = target.value;
-		setInputValue(newInputValue);
+		dispatch(ACTION_TYPE.SET_INPUT_VALUE(newInputValue));
 		clearTimeout(timerRef.current);
 		timerRef.current = setTimeout(() => {
-			setSearchText(newInputValue);
+			dispatch(ACTION_TYPE.SET_SEARCH_TEXT(newInputValue));
 		}, 1500);
 	};
 
@@ -56,7 +72,7 @@ export function App() {
 		if (isSortedAlphabetically) {
 			updateToDoList.sort((a, b) => a.title.localeCompare(b.title));
 		}
-		setViewToDoList(updateToDoList);
+		dispatch(ACTION_TYPE.SET_VIEW_TODO_LIST(updateToDoList));
 	}, [originalToDoList, searchText, isSortedAlphabetically]);
 
 	const requestAddToDoItem = () => {
@@ -69,11 +85,11 @@ export function App() {
 		})
 			.then((rawResponse) => rawResponse.json())
 			.then((newItem) => {
-				refreshToDos();
+				dispatch(ACTION_TYPE.SET_REFRESH_TODOS_FLAG_TOGGLE);
 			})
 			.finally(() => {
-				setIsAdding(false);
-				setItemText('');
+				dispatch(ACTION_TYPE.ADDING_END);
+				dispatch(ACTION_TYPE.SET_ITEM_TEXT(''));
 			});
 	};
 
@@ -86,12 +102,13 @@ export function App() {
 			}),
 		})
 			.then((rawResponse) => rawResponse.json())
-			.then((newItem) => {
-				refreshToDos();
+			.then(() => {
+				dispatch(ACTION_TYPE.SET_REFRESH_TODOS_FLAG_TOGGLE);
 			})
 			.finally(() => {
-				setIsAdding(false);
-				setItemText('');
+				dispatch(ACTION_TYPE.ADDING_END);
+				dispatch(ACTION_TYPE.SET_ITEM_TEXT(''));
+
 				closeUpdateItemModal();
 			});
 	};
@@ -103,53 +120,50 @@ export function App() {
 			.then((rawResponse) => {
 				rawResponse.json();
 			})
-			.then((deleteItem) => {
-				refreshToDos();
+			.then(() => {
+				dispatch(ACTION_TYPE.SET_REFRESH_TODOS_FLAG_TOGGLE);
 			})
 			.finally(() => closeDeleteItemModal());
 	};
 
-	const refreshToDos = () => {
-		setRefreshToDosFlag(!refreshToDosFlag);
-	};
-
 	const openAddItemModal = () => {
-		setIsAdding(true);
-		setHasInput(true);
+		dispatch(ACTION_TYPE.ADDING_START);
+		dispatch(ACTION_TYPE.HAS_INPUT_START);
 	};
 
 	const closeAddItemModal = () => {
-		setIsAdding(false);
-		setItemText('');
-		setHasInput(false);
+		dispatch(ACTION_TYPE.ADDING_END);
+		dispatch(ACTION_TYPE.SET_ITEM_TEXT(''));
+		dispatch(ACTION_TYPE.HAS_INPUT_END);
 	};
 	const openUpdateItemModal = (id, title) => {
-		setIdTask(id);
-		setItemText(title);
-		setIsUpdating(true);
-		setHasInput(true);
+		dispatch(ACTION_TYPE.SET_ID_TASK(id));
+		dispatch(ACTION_TYPE.SET_ITEM_TEXT(title));
+
+		dispatch(ACTION_TYPE.UPDATING_START);
+		dispatch(ACTION_TYPE.HAS_INPUT_START);
 	};
 
 	const closeUpdateItemModal = () => {
-		setIsUpdating(false);
-		setItemText('');
-		setHasInput(false);
+		dispatch(ACTION_TYPE.UPDATING_END);
+		dispatch(ACTION_TYPE.SET_ITEM_TEXT(''));
+		dispatch(ACTION_TYPE.HAS_INPUT_END);
 	};
 
 	const openDeleteItemModal = (id, title) => {
-		setTitleTask(title);
-		setIsDeleting(true);
-		setHasInput(false);
-		setIdTask(id);
+		dispatch(ACTION_TYPE.SET_TITLE_TASK(title));
+		dispatch(ACTION_TYPE.DELETING_START);
+		dispatch(ACTION_TYPE.HAS_INPUT_END);
+		dispatch(ACTION_TYPE.SET_ID_TASK(id));
 	};
 
 	const closeDeleteItemModal = () => {
-		setIsDeleting(false);
-		setHasInput(false);
+		dispatch(ACTION_TYPE.DELETING_END);
+		dispatch(ACTION_TYPE.HAS_INPUT_END);
 	};
 
 	const toggleIsSorted = () => {
-		setIsSortedAlphabetically((prev) => !prev);
+		dispatch(ACTION_TYPE.SET_IS_SORTED_ALPHABETICALLY_TOGGLE);
 	};
 
 	return (
@@ -170,16 +184,12 @@ export function App() {
 				/>
 			</div>
 
-			<AppContext.Provider
-				value={{
-					viewToDoList,
-					isLoading,
-					openUpdateItemModal,
-					openDeleteItemModal,
-				}}
-			>
-				<ToDoList />
-			</AppContext.Provider>
+			<ToDoList
+				viewToDoList={viewToDoList}
+				isLoading={isLoading}
+				openUpdateItemModal={openUpdateItemModal}
+				openDeleteItemModal={openDeleteItemModal}
+			/>
 
 			<div className={styles.btn__add__container}>
 				<Button
@@ -194,13 +204,8 @@ export function App() {
 					cancelButtonText={'Cancel'}
 					cancelButtonOnClick={closeAddItemModal}
 					acceptButtonOnClick={requestAddToDoItem}
-					itemText={itemText}
-					setItemText={setItemText}
-					hasInput={hasInput}
 					disabledAcceptButton={itemText.trim() === ''}
 					placeholder={'Enter a new task...'}
-					isAdding={isAdding}
-					isUpdating={isUpdating}
 				/>
 			)}
 			{isUpdating && (
@@ -209,12 +214,7 @@ export function App() {
 					cancelButtonText={'Cancel'}
 					cancelButtonOnClick={closeUpdateItemModal}
 					acceptButtonOnClick={requestUpdateToDoItem}
-					itemText={itemText}
-					setItemText={setItemText}
-					hasInput={hasInput}
 					disabledAcceptButton={itemText.trim() === ''}
-					isAdding={isAdding}
-					isUpdating={isUpdating}
 				/>
 			)}
 			{isDeleting && (
@@ -223,8 +223,6 @@ export function App() {
 					cancelButtonText={'Cancel'}
 					cancelButtonOnClick={closeDeleteItemModal}
 					acceptButtonOnClick={requestDeleteToDoItem}
-					hasInput={hasInput}
-					titleTask={titleTask}
 					questionText={`Do you really want to delete the task "${titleTask}"?`}
 				></Modal>
 			)}

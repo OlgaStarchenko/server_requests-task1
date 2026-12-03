@@ -1,5 +1,5 @@
 import { applyMiddleware, compose, combineReducers, createStore } from 'redux';
-import thunk from 'redux-thunk';
+import { thunk } from 'redux-thunk';
 import { todosReducer, editingTodoReducer, optionsReducer } from './reducers';
 
 const reducer = combineReducers({

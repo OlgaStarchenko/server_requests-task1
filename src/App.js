@@ -23,6 +23,7 @@ import { Input } from './components/Input';
 import {
 	addingEnd,
 	addingStart,
+	addTodo,
 	deletingEnd,
 	deletingStart,
 	hasInputEnd,
@@ -86,21 +87,7 @@ export function App() {
 	}, [originalToDoList, searchText, isSortedAlphabetically]);
 
 	const requestAddToDoItem = () => {
-		fetch('http://localhost:3004/toDos', {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json;charset=utf-8' },
-			body: JSON.stringify({
-				title: itemText,
-			}),
-		})
-			.then((rawResponse) => rawResponse.json())
-			.then((newItem) => {
-				dispatch(refreshToDosFlagToggle());
-			})
-			.finally(() => {
-				dispatch(addingEnd());
-				dispatch(setItemText(''));
-			});
+		dispatch(addTodo());
 	};
 
 	const requestUpdateToDoItem = () => {

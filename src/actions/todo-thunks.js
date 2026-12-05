@@ -4,6 +4,7 @@ import {
 	loadingEnd,
 	loadingStart,
 	refreshToDosFlagToggle,
+	setItemText,
 	setOriginalToDoList,
 	setViewToDoList,
 } from './todo-actions';
@@ -55,6 +56,7 @@ export function addTodo() {
 			console.log(error.message);
 		} finally {
 			dispatch(addingEnd());
+			dispatch(setItemText(''));
 		}
 	};
 }

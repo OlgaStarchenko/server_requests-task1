@@ -98,3 +98,27 @@ export function updateTodo() {
 		}
 	};
 }
+
+export function deleteTodo() {
+	return async function request(dispatch, getState) {
+		try {
+			dispatch(deletingStart());
+
+			const idTask = getState().editingTodo.idTask;
+
+			const response = await fetch(`http://localhost:3004/toDos/${idTask}`, {
+				method: 'DELETE',
+			});
+
+			if (!response.ok) {
+				throw new Error(`Ошибка удаления задачи: ${response.status}`);
+			}
+
+			dispatch(refreshToDosFlagToggle());
+		} catch (error) {
+			console.log(error.message);
+		} finally {
+			dispatch(deletingEnd());
+		}
+	};
+}

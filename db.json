@@ -1,32 +1,16 @@
 {
   "toDos": [
     {
-      "title": "купить 55888",
-      "id": "SLA95wU3Jj8"
-    },
-    {
       "title": "6",
       "id": "CJxYCnT043c"
-    },
-    {
-      "title": "8",
-      "id": "t8-6YOLRqFo"
     },
     {
       "title": "1",
       "id": "fOx2r0pqAI4"
     },
     {
-      "title": "5",
-      "id": "YLHE8V1hh28"
-    },
-    {
       "title": "hbvkjhvbjkhb",
       "id": "ehY9Xj8zl7E"
-    },
-    {
-      "title": "дьтдььтдььд5",
-      "id": "gSKtcW7gOJE"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

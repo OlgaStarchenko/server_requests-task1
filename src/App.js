@@ -40,6 +40,7 @@ import {
 	setViewToDoList,
 	updatingEnd,
 	updatingStart,
+	deleteTodo,
 } from './actions';
 
 export function App() {
@@ -96,16 +97,7 @@ export function App() {
 	};
 
 	const requestDeleteToDoItem = (id) => {
-		fetch(`http://localhost:3004/toDos/${idTask}`, {
-			method: 'DELETE',
-		})
-			.then((rawResponse) => {
-				rawResponse.json();
-			})
-			.then(() => {
-				dispatch(refreshToDosFlagToggle());
-			})
-			.finally(() => closeDeleteItemModal());
+		dispatch(deleteTodo());
 	};
 
 	const openAddItemModal = () => {

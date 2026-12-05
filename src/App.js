@@ -20,7 +20,7 @@ import { Button } from './components/Button';
 import { useEffect, useRef } from 'react';
 import { Modal } from './components/Modal';
 import { Input } from './components/Input';
-import { ACTION_TYPE } from './actions/action-type';
+import { ACTION_TYPE, loadTodos, setViewToDoList } from './actions';
 
 export function App() {
 	const originalToDoList = useSelector(selectOriginalToDoList);
@@ -42,15 +42,7 @@ export function App() {
 	const timerRef = useRef(null);
 
 	useEffect(() => {
-		dispatch(ACTION_TYPE.LOADING_START);
-
-		fetch('http://localhost:3004/toDos')
-			.then((loadedData) => loadedData.json())
-			.then((loadedToDos) => {
-				dispatch(ACTION_TYPE.SET_ORIGINAL_TODO_LIST(loadedToDos));
-				dispatch(ACTION_TYPE.SET_VIEW_TODO_LIST(loadedToDos));
-			})
-			.finally(() => dispatch(ACTION_TYPE.LOADING_END));
+		dispatch(loadTodos());
 	}, [refreshToDosFlag]);
 
 	const handleSearchChange = ({ target }) => {
@@ -72,7 +64,7 @@ export function App() {
 		if (isSortedAlphabetically) {
 			updateToDoList.sort((a, b) => a.title.localeCompare(b.title));
 		}
-		dispatch(ACTION_TYPE.SET_VIEW_TODO_LIST(updateToDoList));
+		dispatch(setViewToDoList(updateToDoList));
 	}, [originalToDoList, searchText, isSortedAlphabetically]);
 
 	const requestAddToDoItem = () => {

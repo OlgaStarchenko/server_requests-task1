@@ -1,12 +1,18 @@
 import {
 	addingEnd,
 	addingStart,
+	deletingEnd,
+	deletingStart,
+	hasInputEnd,
+	hasInputStart,
 	loadingEnd,
 	loadingStart,
 	refreshToDosFlagToggle,
 	setItemText,
 	setOriginalToDoList,
 	setViewToDoList,
+	updatingEnd,
+	updatingStart,
 } from './todo-actions';
 
 export function loadTodos() {
@@ -57,6 +63,38 @@ export function addTodo() {
 		} finally {
 			dispatch(addingEnd());
 			dispatch(setItemText(''));
+		}
+	};
+}
+
+export function updateTodo() {
+	return async function request(dispatch, getState) {
+		try {
+			dispatch(updatingStart());
+			dispatch(hasInputStart());
+
+			const itemText = getState().editingTodo.itemText;
+			const idTask = getState().editingTodo.idTask;
+
+			const response = await fetch(`http://localhost:3004/toDos/${idTask}`, {
+				method: 'PATCH',
+				headers: { 'Content-Type': 'application/json;charset=utf-8' },
+				body: JSON.stringify({
+					title: itemText,
+				}),
+			});
+
+			if (!response.ok) {
+				throw new Error(`Ошибка редактирования задачи: ${response.status}`);
+			}
+
+			dispatch(refreshToDosFlagToggle());
+		} catch (error) {
+			console.log(error.message);
+		} finally {
+			dispatch(updatingEnd());
+			dispatch(setItemText(''));
+			dispatch(hasInputEnd());
 		}
 	};
 }

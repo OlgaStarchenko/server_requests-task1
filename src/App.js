@@ -21,6 +21,7 @@ import { useEffect, useRef } from 'react';
 import { Modal } from './components/Modal';
 import { Input } from './components/Input';
 import {
+	updateTodo,
 	addingEnd,
 	addingStart,
 	addTodo,
@@ -91,23 +92,7 @@ export function App() {
 	};
 
 	const requestUpdateToDoItem = () => {
-		fetch(`http://localhost:3004/toDos/${idTask}`, {
-			method: 'PATCH',
-			headers: { 'Content-Type': 'application/json;charset=utf-8' },
-			body: JSON.stringify({
-				title: itemText,
-			}),
-		})
-			.then((rawResponse) => rawResponse.json())
-			.then(() => {
-				dispatch(refreshToDosFlagToggle());
-			})
-			.finally(() => {
-				dispatch(addingEnd());
-				dispatch(setItemText(''));
-
-				closeUpdateItemModal();
-			});
+		dispatch(updateTodo());
 	};
 
 	const requestDeleteToDoItem = (id) => {

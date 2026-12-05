@@ -13,6 +13,24 @@ const optionsInitialState = {
 
 export const optionsReducer = (state = optionsInitialState, { type, payload }) => {
 	switch (type) {
+		case ACTION_TYPE.SET_INPUT_VALUE:
+			return {
+				...state,
+				inputValue: payload,
+			};
+
+		case ACTION_TYPE.SET_SEARCH_TEXT:
+			return {
+				...state,
+				searchText: payload,
+			};
+
+		case ACTION_TYPE.SET_IS_SORTED_ALPHABETICALLY_TOGGLE:
+			return {
+				...state,
+				isSortedAlphabetically: !state.isSortedAlphabetically,
+			};
+
 		case ACTION_TYPE.LOADING_START:
 			return {
 				...state,
@@ -57,22 +75,10 @@ export const optionsReducer = (state = optionsInitialState, { type, payload }) =
 				hasInput: false,
 			};
 
-		case ACTION_TYPE.SET_IS_SORTED_ALPHABETICALLY_TOGGLE:
-			return {
-				...state,
-				isSortedAlphabetically: !state.isSortedAlphabetically,
-			};
-
 		case ACTION_TYPE.SET_REFRESH_TODOS_FLAG_TOGGLE:
 			return {
 				...state,
 				refreshToDosFlag: !state.refreshToDosFlag,
-			};
-
-		case ACTION_TYPE.SET_SEARCH_TEXT:
-			return {
-				...state,
-				searchText: payload,
 			};
 
 		default:

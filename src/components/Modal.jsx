@@ -9,7 +9,8 @@ import {
 	selectIsUpdating,
 	selectItemText,
 } from '../selectors';
-import { ACTION_TYPE } from '../actions/action-type';
+
+import { setItemText } from '../actions';
 
 export function Modal({
 	acceptButtonText,
@@ -60,9 +61,7 @@ export function Modal({
 					className={styles.input__add}
 					placeholder={placeholder}
 					value={itemText}
-					onChange={({ target }) =>
-						dispatch(ACTION_TYPE.SET_ITEM_TEXT(target.value))
-					}
+					onChange={({ target }) => dispatch(setItemText(target.value))}
 				/>
 			) : (
 				<h2 className={styles.textH2}>{questionText}</h2>

@@ -25,4 +25,4 @@ export const selectTitleTask = ({ editingTodo }) => editingTodo.titleTask;
 
 export const selectIdTask = ({ editingTodo }) => editingTodo.idTask;
 
-export const selectHasInput = ({ editingTodo }) => editingTodo.hasInput;
+export const selectHasInput = ({ options }) => options.hasInput;

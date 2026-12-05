@@ -20,7 +20,25 @@ import { Button } from './components/Button';
 import { useEffect, useRef } from 'react';
 import { Modal } from './components/Modal';
 import { Input } from './components/Input';
-import { ACTION_TYPE, loadTodos, setViewToDoList } from './actions';
+import {
+	addingEnd,
+	addingStart,
+	deletingEnd,
+	deletingStart,
+	hasInputEnd,
+	hasInputStart,
+	loadTodos,
+	refreshToDosFlagToggle,
+	setIdTask,
+	setInputValue,
+	setIsSortedAlphabeticallyToggle,
+	setItemText,
+	setSearchText,
+	setTitleTask,
+	setViewToDoList,
+	updatingEnd,
+	updatingStart,
+} from './actions';
 
 export function App() {
 	const originalToDoList = useSelector(selectOriginalToDoList);
@@ -47,10 +65,10 @@ export function App() {
 
 	const handleSearchChange = ({ target }) => {
 		let newInputValue = target.value;
-		dispatch(ACTION_TYPE.SET_INPUT_VALUE(newInputValue));
+		dispatch(setInputValue(newInputValue));
 		clearTimeout(timerRef.current);
 		timerRef.current = setTimeout(() => {
-			dispatch(ACTION_TYPE.SET_SEARCH_TEXT(newInputValue));
+			dispatch(setSearchText(newInputValue));
 		}, 1500);
 	};
 
@@ -77,11 +95,11 @@ export function App() {
 		})
 			.then((rawResponse) => rawResponse.json())
 			.then((newItem) => {
-				dispatch(ACTION_TYPE.SET_REFRESH_TODOS_FLAG_TOGGLE);
+				dispatch(refreshToDosFlagToggle());
 			})
 			.finally(() => {
-				dispatch(ACTION_TYPE.ADDING_END);
-				dispatch(ACTION_TYPE.SET_ITEM_TEXT(''));
+				dispatch(addingEnd());
+				dispatch(setItemText(''));
 			});
 	};
 
@@ -95,11 +113,11 @@ export function App() {
 		})
 			.then((rawResponse) => rawResponse.json())
 			.then(() => {
-				dispatch(ACTION_TYPE.SET_REFRESH_TODOS_FLAG_TOGGLE);
+				dispatch(refreshToDosFlagToggle());
 			})
 			.finally(() => {
-				dispatch(ACTION_TYPE.ADDING_END);
-				dispatch(ACTION_TYPE.SET_ITEM_TEXT(''));
+				dispatch(addingEnd());
+				dispatch(setItemText(''));
 
 				closeUpdateItemModal();
 			});
@@ -113,49 +131,49 @@ export function App() {
 				rawResponse.json();
 			})
 			.then(() => {
-				dispatch(ACTION_TYPE.SET_REFRESH_TODOS_FLAG_TOGGLE);
+				dispatch(refreshToDosFlagToggle());
 			})
 			.finally(() => closeDeleteItemModal());
 	};
 
 	const openAddItemModal = () => {
-		dispatch(ACTION_TYPE.ADDING_START);
-		dispatch(ACTION_TYPE.HAS_INPUT_START);
+		dispatch(addingStart());
+		dispatch(hasInputStart());
 	};
 
 	const closeAddItemModal = () => {
-		dispatch(ACTION_TYPE.ADDING_END);
-		dispatch(ACTION_TYPE.SET_ITEM_TEXT(''));
-		dispatch(ACTION_TYPE.HAS_INPUT_END);
+		dispatch(addingEnd());
+		dispatch(setItemText(''));
+		dispatch(hasInputEnd());
 	};
 	const openUpdateItemModal = (id, title) => {
-		dispatch(ACTION_TYPE.SET_ID_TASK(id));
-		dispatch(ACTION_TYPE.SET_ITEM_TEXT(title));
+		dispatch(setIdTask(id));
+		dispatch(setItemText(title));
 
-		dispatch(ACTION_TYPE.UPDATING_START);
-		dispatch(ACTION_TYPE.HAS_INPUT_START);
+		dispatch(updatingStart());
+		dispatch(hasInputStart());
 	};
 
 	const closeUpdateItemModal = () => {
-		dispatch(ACTION_TYPE.UPDATING_END);
-		dispatch(ACTION_TYPE.SET_ITEM_TEXT(''));
-		dispatch(ACTION_TYPE.HAS_INPUT_END);
+		dispatch(updatingEnd());
+		dispatch(setItemText(''));
+		dispatch(hasInputEnd());
 	};
 
 	const openDeleteItemModal = (id, title) => {
-		dispatch(ACTION_TYPE.SET_TITLE_TASK(title));
-		dispatch(ACTION_TYPE.DELETING_START);
-		dispatch(ACTION_TYPE.HAS_INPUT_END);
-		dispatch(ACTION_TYPE.SET_ID_TASK(id));
+		dispatch(setTitleTask(title));
+		dispatch(deletingStart());
+		dispatch(hasInputEnd());
+		dispatch(setIdTask(id));
 	};
 
 	const closeDeleteItemModal = () => {
-		dispatch(ACTION_TYPE.DELETING_END);
-		dispatch(ACTION_TYPE.HAS_INPUT_END);
+		dispatch(deletingEnd());
+		dispatch(hasInputEnd());
 	};
 
 	const toggleIsSorted = () => {
-		dispatch(ACTION_TYPE.SET_IS_SORTED_ALPHABETICALLY_TOGGLE);
+		dispatch(setIsSortedAlphabeticallyToggle());
 	};
 
 	return (

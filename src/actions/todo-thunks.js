@@ -1,6 +1,9 @@
 import {
+	addingEnd,
+	addingStart,
 	loadingEnd,
 	loadingStart,
+	refreshToDosFlagToggle,
 	setOriginalToDoList,
 	setViewToDoList,
 } from './todo-actions';
@@ -24,6 +27,34 @@ export function loadTodos() {
 			console.log(error.message);
 		} finally {
 			dispatch(loadingEnd());
+		}
+	};
+}
+
+export function addTodo() {
+	return async function request(dispatch, getState) {
+		try {
+			dispatch(addingStart());
+
+			const itemText = getState().editingTodo.itemText;
+
+			const response = await fetch('http://localhost:3004/toDos', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json;charset=utf-8' },
+				body: JSON.stringify({
+					title: itemText,
+				}),
+			});
+
+			if (!response.ok) {
+				throw new Error(`Ошибка добавления задачи: ${response.status}`);
+			}
+
+			dispatch(refreshToDosFlagToggle());
+		} catch (error) {
+			console.log(error.message);
+		} finally {
+			dispatch(addingEnd());
 		}
 	};
 }
